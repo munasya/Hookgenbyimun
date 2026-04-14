@@ -1,0 +1,207 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>HookGen by imun</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <script src="https://unpkg.com/lucide@latest"></script>
+    <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700&display=swap" rel="stylesheet">
+    <style>
+        body { font-family: 'Plus Jakarta Sans', sans-serif; }
+        .custom-scrollbar::-webkit-scrollbar { width: 6px; height: 6px; }
+        .custom-scrollbar::-webkit-scrollbar-track { background: transparent; }
+        .custom-scrollbar::-webkit-scrollbar-thumb { background: #D4C3B3; border-radius: 10px; }
+        .hide-scrollbar::-webkit-scrollbar { display: none; }
+        .loader {
+            border: 4px solid #F3E7DB;
+            border-top: 4px solid #8B5E3C;
+            border-radius: 50%;
+            width: 40px;
+            height: 40px;
+            animation: spin 1s linear infinite;
+        }
+        @keyframes spin { 0% { transform: rotate(0deg); } 100% { transform: rotate(360deg); } }
+    </style>
+</head>
+<body class="min-h-screen bg-[#FDFBF9] text-[#4A3B32]">
+
+    <header class="sticky top-0 z-40 bg-[#FDFBF9]/90 backdrop-blur-md border-b border-[#E8DCCB] shadow-sm">
+        <div class="container mx-auto px-4 h-16 flex items-center justify-between">
+            <div class="flex items-center gap-2">
+                <div class="bg-[#8B5E3C] p-2 rounded-lg text-white">
+                    <i data-lucide="sparkles" class="w-5 h-5"></i>
+                </div>
+                <div>
+                    <h1 class="text-xl font-bold text-[#5C4033] tracking-tight leading-none">HookGen</h1>
+                    <p class="text-xs text-[#8B5E3C] font-medium tracking-wide">by imun</p>
+                </div>
+            </div>
+            <button onclick="toggleHistory()" class="flex items-center gap-2 px-4 py-2 rounded-full text-sm font-medium text-[#7C5A41] bg-[#F3E7DB] hover:bg-[#E8DCCB] transition-all">
+                <i data-lucide="history" class="w-4 h-4"></i>
+                <span class="hidden sm:inline">Riwayat</span>
+            </button>
+        </div>
+    </header>
+
+    <main class="container mx-auto px-4 py-8 flex flex-col lg:flex-row gap-8">
+        
+        <section class="w-full lg:w-[40%] space-y-6">
+            <div class="bg-white p-6 rounded-2xl border border-[#E8DCCB] shadow-sm">
+                <h2 class="text-lg font-bold text-[#5C4033] mb-4 flex items-center gap-2">
+                    <i data-lucide="edit-3" class="w-5 h-5"></i> Detail Konten
+                </h2>
+                
+                <div class="space-y-4">
+                    <div>
+                        <label class="block text-sm font-semibold text-[#6B503E] mb-1.5">Deskripsi Produk/Jasa *</label>
+                        <textarea id="productDesc" placeholder="Contoh: Roti gandum isi coklat leleh premium harga 5000an..." class="w-full h-28 px-4 py-3 rounded-xl bg-[#FAFAFA] border border-[#E0D5C1] focus:ring-2 focus:ring-[#8B5E3C]/20 outline-none text-sm resize-none"></textarea>
+                    </div>
+
+                    <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
+                        <div>
+                            <label class="block text-sm font-semibold text-[#6B503E] mb-1.5">Target Audiens</label>
+                            <select id="audience" class="w-full px-4 py-2.5 rounded-xl bg-[#FAFAFA] border border-[#E0D5C1] text-sm">
+                                <option>Remaja / Gen Z</option><option>Ibu Rumah Tangga</option><option>Pekerja Kantoran</option><option>Pebisnis</option><option>Mahasiswa</option><option>Umum</option>
+                            </select>
+                        </div>
+                        <div>
+                            <label class="block text-sm font-semibold text-[#6B503E] mb-1.5">Platform</label>
+                            <select id="platform" class="w-full px-4 py-2.5 rounded-xl bg-[#FAFAFA] border border-[#E0D5C1] text-sm">
+                                <option>TikTok</option><option>Instagram Reels</option><option>Shopee Video</option><option>YouTube Shorts</option>
+                            </select>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <div class="bg-white p-6 rounded-2xl border border-[#E8DCCB] shadow-sm">
+                <div class="flex justify-between items-center mb-4">
+                    <h2 class="text-lg font-bold text-[#5C4033]">Pilih Jenis Hook</h2>
+                    <span id="hookCount" class="text-xs font-bold px-2 py-1 rounded bg-[#EBF3EC] text-[#3E804D]">0 / 7</span>
+                </div>
+                <div id="hookOptions" class="grid grid-cols-1 sm:grid-cols-2 gap-2 max-h-60 overflow-y-auto pr-2 custom-scrollbar">
+                    </div>
+                <button id="generateBtn" onclick="handleGenerate()" class="w-full mt-6 bg-[#8B5E3C] hover:bg-[#724C30] text-white font-bold py-4 rounded-xl flex items-center justify-center gap-2 transition-all shadow-lg shadow-[#8B5E3C]/20">
+                    <i data-lucide="sparkles" class="w-5 h-5"></i> Generate Hook Sekarang
+                </button>
+            </div>
+        </section>
+
+        <section id="resultsSection" class="w-full lg:w-[60%]">
+            <div id="emptyState" class="h-full min-h-[400px] flex flex-col items-center justify-center p-8 text-center bg-white/50 border-2 border-dashed border-[#D4C3B3] rounded-2xl">
+                <i data-lucide="sparkles" class="w-16 h-16 text-[#F3E7DB] mb-4"></i>
+                <h3 class="text-xl font-bold text-[#5C4033] mb-2">Belum ada Hook yang dibuat</h3>
+                <p class="text-[#8C7A6B] max-w-sm text-sm">Isi detail produk dan pilih jenis hook untuk memulai.</p>
+            </div>
+
+            <div id="loadingState" class="hidden h-full min-h-[400px] flex flex-col items-center justify-center bg-white border border-[#E8DCCB] rounded-2xl shadow-sm">
+                <div class="loader mb-4"></div>
+                <h3 class="text-lg font-bold text-[#5C4033]">Meracik Kata...</h3>
+            </div>
+
+            <div id="resultContainer" class="hidden bg-white border border-[#E8DCCB] rounded-2xl shadow-sm overflow-hidden flex flex-col">
+                <div id="tabsHeader" class="bg-[#FAFAFA] border-b border-[#E8DCCB] p-2 flex gap-2 overflow-x-auto hide-scrollbar"></div>
+                <div id="tabContent" class="p-6 overflow-y-auto max-h-[800px] custom-scrollbar space-y-6"></div>
+            </div>
+        </section>
+    </main>
+
+    <script>
+        const HOOK_DEFINITIONS = {
+            "Hook Pertanyaan": "Pembuka berupa pertanyaan memancing interaksi.",
+            "Hook Masalah Solusi": "Menyoroti masalah audiens dan memberi solusi.",
+            "Hook Kejutan": "Pernyataan tak terduga.",
+            "Hook FOMO": "Membangun rasa takut ketinggalan.",
+            "Hook POV": "Sudut pandang tertentu.",
+            "Hook Rahasia": "Membongkar rahasia yang ditutupi.",
+            "Hook Tutorial": "Cara melakukan sesuatu dengan mudah."
+        };
+
+        let selectedHooks = [];
+
+        // Initialize Hook Options
+        const hookOptionsDiv = document.getElementById('hookOptions');
+        Object.keys(HOOK_DEFINITIONS).forEach(hook => {
+            const label = document.createElement('label');
+            label.className = "flex items-center p-3 rounded-xl border border-[#E0D5C1] cursor-pointer hover:bg-[#FAFAFA] transition-all";
+            label.innerHTML = `
+                <input type="checkbox" value="${hook}" onchange="toggleHook('${hook}')" class="w-4 h-4 accent-[#8B5E3C] mr-3">
+                <span class="text-sm font-medium">${hook}</span>
+            `;
+            hookOptionsDiv.appendChild(label);
+        });
+
+        function toggleHook(hook) {
+            const idx = selectedHooks.indexOf(hook);
+            if (idx > -1) {
+                selectedHooks.splice(idx, 1);
+            } else if (selectedHooks.length < 7) {
+                selectedHooks.push(hook);
+            }
+            document.getElementById('hookCount').innerText = `${selectedHooks.length} / 7`;
+        }
+
+        async function handleGenerate() {
+            const desc = document.getElementById('productDesc').value;
+            if (!desc || selectedHooks.length === 0) {
+                alert("Mohon isi deskripsi dan pilih minimal 1 hook!");
+                return;
+            }
+
+            // UI Transitions
+            document.getElementById('emptyState').classList.add('hidden');
+            document.getElementById('loadingState').classList.remove('hidden');
+            document.getElementById('resultContainer').classList.add('hidden');
+
+            // Simulating API call (Replace with real fetch if needed)
+            setTimeout(() => {
+                renderResults();
+            }, 2000);
+        }
+
+        function renderResults() {
+            document.getElementById('loadingState').classList.add('hidden');
+            document.getElementById('resultContainer').classList.remove('hidden');
+
+            const tabsHeader = document.getElementById('tabsHeader');
+            const tabContent = document.getElementById('tabContent');
+            tabsHeader.innerHTML = '';
+            tabContent.innerHTML = '';
+
+            selectedHooks.forEach((hook, i) => {
+                const btn = document.createElement('button');
+                btn.className = `px-4 py-2 rounded-lg text-sm font-bold whitespace-nowrap ${i === 0 ? 'bg-[#8B5E3C] text-white' : 'bg-white border text-[#6B503E]'}`;
+                btn.innerText = hook;
+                tabsHeader.appendChild(btn);
+
+                if(i === 0) {
+                    tabContent.innerHTML = `
+                        <div class="space-y-4">
+                            <h3 class="text-xl font-bold text-[#5C4033]">${hook}</h3>
+                            <div class="p-4 border border-[#E8DCCB] rounded-xl bg-white shadow-sm">
+                                <div class="flex justify-between items-center mb-3">
+                                    <span class="text-xs font-bold bg-[#F3E7DB] px-2 py-1 rounded">Variasi 1</span>
+                                    <button class="text-xs font-bold text-[#8B5E3C] flex items-center gap-1"><i data-lucide="copy" class="w-3 h-3"></i> Salin</button>
+                                </div>
+                                <p class="text-sm leading-relaxed mb-4">"Wah, seriusan cuma 5rb dapet roti coklat lumer gini? Pas banget buat nemenin sore kamu yang lagi suntuk. Yuk, cobain sekarang sebelum kehabisan!"</p>
+                                <div class="bg-[#FAFAFA] p-3 rounded-lg border-l-4 border-[#8B5E3C]">
+                                    <p class="text-xs italic text-[#5C4033]"><b>Visual:</b> Tangan membelah roti, coklat lumer ke kamera.</p>
+                                </div>
+                            </div>
+                        </div>
+                    `;
+                }
+            });
+            lucide.createIcons();
+        }
+
+        function toggleHistory() {
+            alert("Fitur riwayat tersimpan di LocalStorage (Backend simulation).");
+        }
+
+        // Initialize Lucide Icons
+        lucide.createIcons();
+    </script>
+</body>
+</html>
